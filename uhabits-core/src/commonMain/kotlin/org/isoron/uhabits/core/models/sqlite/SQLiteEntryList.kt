@@ -25,6 +25,7 @@ import org.isoron.uhabits.core.database.EntryRepository
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.EntryList
 import org.isoron.uhabits.core.models.Frequency
+import org.isoron.uhabits.core.models.Mood
 
 class SQLiteEntryList(val repository: EntryRepository) : EntryList() {
     var habitId: Long? = null
@@ -35,7 +36,8 @@ class SQLiteEntryList(val repository: EntryRepository) : EntryList() {
         val habitId = habitId ?: throw IllegalStateException("habitId must be set")
         val records = repository.findAllByHabitId(habitId)
         for (rec in records) {
-            super.add(Entry(LocalDate.fromUnixTime(rec.timestamp), rec.value, rec.notes))
+            val mood = Mood.values().getOrNull(rec.mood) ?: Mood.NONE
+            super.add(Entry(LocalDate.fromUnixTime(rec.timestamp), rec.value, rec.notes, mood))
         }
         isLoaded = true
     }
@@ -60,7 +62,8 @@ class SQLiteEntryList(val repository: EntryRepository) : EntryList() {
             habitId = habitId,
             timestamp = entry.date.unixTime,
             value = entry.value,
-            notes = entry.notes
+            notes = entry.notes,
+            mood = entry.mood.ordinal
         )
         repository.insert(data)
 

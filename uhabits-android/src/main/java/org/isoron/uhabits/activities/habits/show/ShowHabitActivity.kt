@@ -175,20 +175,23 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
         override fun showNumberPopup(
             value: Double,
             notes: String,
+            mood: org.isoron.uhabits.core.models.Mood,
             callback: NumberPickerCallback
         ) {
             val dialog = NumberDialog()
             dialog.arguments = Bundle().apply {
                 putDouble("value", value)
                 putString("notes", notes)
+                putInt("mood", mood.ordinal)
             }
-            dialog.onToggle = { v, n -> callback.onNumberPicked(v, n) }
+            dialog.onToggle = { v, n, m -> callback.onNumberPicked(v, n, m) }
             dialog.dismissCurrentAndShow(supportFragmentManager, "numberDialog")
         }
 
         override fun showCheckmarkPopup(
             selectedValue: Int,
             notes: String,
+            mood: org.isoron.uhabits.core.models.Mood,
             color: PaletteColor,
             callback: CheckMarkDialogCallback
         ) {
@@ -198,8 +201,9 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
                 putInt("color", theme.color(color).toInt())
                 putInt("value", selectedValue)
                 putString("notes", notes)
+                putInt("mood", mood.ordinal)
             }
-            dialog.onToggle = { v, n -> callback.onNotesSaved(v, n) }
+            dialog.onToggle = { v, n, m -> callback.onNotesSaved(v, n, m) }
             dialog.dismissCurrentAndShow(supportFragmentManager, "checkmarkDialog")
         }
 

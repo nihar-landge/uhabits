@@ -39,13 +39,13 @@ class WidgetBehavior(
     fun onAddRepetition(habit: Habit, date: LocalDate) {
         notificationTray.cancel(habit)
         val entry = habit.originalEntries.get(date)
-        setValue(habit, date, Entry.YES_MANUAL, entry.notes)
+        setValue(habit, date, Entry.YES_MANUAL, entry.notes, entry.mood)
     }
 
     fun onRemoveRepetition(habit: Habit, date: LocalDate) {
         notificationTray.cancel(habit)
         val entry = habit.originalEntries.get(date)
-        setValue(habit, date, Entry.NO, entry.notes)
+        setValue(habit, date, Entry.NO, entry.notes, entry.mood)
     }
 
     fun onToggleRepetition(habit: Habit, date: LocalDate) {
@@ -56,27 +56,27 @@ class WidgetBehavior(
             isSkipEnabled = preferences.isSkipEnabled,
             areQuestionMarksEnabled = preferences.areQuestionMarksEnabled
         )
-        setValue(habit, date, newValue, entry.notes)
+        setValue(habit, date, newValue, entry.notes, entry.mood)
         notificationTray.cancel(habit)
     }
 
     fun onIncrement(habit: Habit, date: LocalDate, amount: Int) {
         val entry = habit.computedEntries.get(date)
         val currentValue = entry.value
-        setValue(habit, date, currentValue + amount, entry.notes)
+        setValue(habit, date, currentValue + amount, entry.notes, entry.mood)
         notificationTray.cancel(habit)
     }
 
     fun onDecrement(habit: Habit, date: LocalDate, amount: Int) {
         val entry = habit.computedEntries.get(date)
         val currentValue = entry.value
-        setValue(habit, date, currentValue - amount, entry.notes)
+        setValue(habit, date, currentValue - amount, entry.notes, entry.mood)
         notificationTray.cancel(habit)
     }
 
-    fun setValue(habit: Habit, date: LocalDate, newValue: Int, notes: String) {
+    fun setValue(habit: Habit, date: LocalDate, newValue: Int, notes: String, mood: org.isoron.uhabits.core.models.Mood = org.isoron.uhabits.core.models.Mood.NONE) {
         commandRunner.run(
-            CreateRepetitionCommand(habitList, habit, date, newValue, notes)
+            CreateRepetitionCommand(habitList, habit, date, newValue, notes, mood)
         )
     }
 }

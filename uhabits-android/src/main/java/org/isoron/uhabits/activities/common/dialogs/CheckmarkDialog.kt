@@ -32,17 +32,19 @@ import org.isoron.uhabits.core.models.Entry.Companion.NO
 import org.isoron.uhabits.core.models.Entry.Companion.SKIP
 import org.isoron.uhabits.core.models.Entry.Companion.UNKNOWN
 import org.isoron.uhabits.core.models.Entry.Companion.YES_MANUAL
+import org.isoron.uhabits.core.models.Mood
 import org.isoron.uhabits.databinding.CheckmarkPopupBinding
 import org.isoron.uhabits.utils.InterfaceUtils.getFontAwesome
 import org.isoron.uhabits.utils.sres
 
 class CheckmarkDialog : AppCompatDialogFragment() {
-    var onToggle: (Int, String) -> Unit = { _, _ -> }
+    var onToggle: (Int, String, Mood) -> Unit = { _, _, _ -> }
     var onDismiss: () -> Unit = {}
 
     private var dismissedViaSaveAction = false
     private var originalNotes: String = ""
     private var originalValue: Int = 0
+    private var originalMood: Mood = Mood.NONE
     private lateinit var view: CheckmarkPopupBinding
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -61,7 +63,9 @@ class CheckmarkDialog : AppCompatDialogFragment() {
         }
         originalNotes = requireArguments().getString("notes")!!
         originalValue = requireArguments().getInt("value")
+        originalMood = Mood.values().getOrNull(requireArguments().getInt("mood", 0)) ?: Mood.NONE
         view.notes.setText(originalNotes)
+        view.moodSpinner.setSelection(originalMood.ordinal)
         if (!prefs.isSkipEnabled) view.skipBtn.visibility = GONE
         if (!prefs.areQuestionMarksEnabled) view.unknownBtn.visibility = GONE
         view.booleanButtons.visibility = VISIBLE
@@ -73,7 +77,8 @@ class CheckmarkDialog : AppCompatDialogFragment() {
         fun onClick(v: Int) {
             dismissedViaSaveAction = true
             val notes = view.notes.text.toString().trim()
-            onToggle(v, notes)
+            val selectedMood = Mood.values().getOrNull(view.moodSpinner.selectedItemPosition) ?: Mood.NONE
+            onToggle(v, notes, selectedMood)
             requireDialog().dismiss()
         }
         view.yesBtn.setOnClickListener { onClick(YES_MANUAL) }
@@ -93,8 +98,9 @@ class CheckmarkDialog : AppCompatDialogFragment() {
 
         if (!dismissedViaSaveAction) {
             val currentNotes = view.notes.text.toString().trim()
-            if (currentNotes != originalNotes) {
-                onToggle(originalValue, currentNotes)
+            val currentMood = Mood.values().getOrNull(view.moodSpinner.selectedItemPosition) ?: Mood.NONE
+            if (currentNotes != originalNotes || currentMood != originalMood) {
+                onToggle(originalValue, currentNotes, currentMood)
             }
         }
         onDismiss()

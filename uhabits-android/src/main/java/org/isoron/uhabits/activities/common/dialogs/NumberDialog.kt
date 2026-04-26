@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatDialogFragment
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.core.models.Entry
+import org.isoron.uhabits.core.models.Mood
 import org.isoron.uhabits.databinding.CheckmarkPopupBinding
 import org.isoron.uhabits.utils.InterfaceUtils
 import org.isoron.uhabits.utils.getCenter
@@ -26,12 +27,13 @@ import java.text.ParseException
 
 class NumberDialog : AppCompatDialogFragment() {
 
-    var onToggle: (Double, String) -> Unit = { _, _ -> }
+    var onToggle: (Double, String, Mood) -> Unit = { _, _, _ -> }
     var onDismiss: () -> Unit = {}
 
     private var dismissedViaSaveAction = false
     private var originalNotes: String = ""
     private var originalValue: Double = 0.0
+    private var originalMood: Mood = Mood.NONE
     private lateinit var view: CheckmarkPopupBinding
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -53,7 +55,9 @@ class NumberDialog : AppCompatDialogFragment() {
         fixDecimalSeparator(view)
         originalNotes = requireArguments().getString("notes")!!
         originalValue = requireArguments().getDouble("value")
+        originalMood = Mood.values().getOrNull(requireArguments().getInt("mood", 0)) ?: Mood.NONE
         view.notes.setText(originalNotes)
+        view.moodSpinner.setSelection(originalMood.ordinal)
         view.value.setText(
             when {
                 originalValue < 0.01 -> "0"
@@ -98,8 +102,9 @@ class NumberDialog : AppCompatDialogFragment() {
 
         if (!dismissedViaSaveAction) {
             val currentNotes = view.notes.text.toString().trim()
-            if (currentNotes != originalNotes) {
-                onToggle(originalValue, currentNotes)
+            val currentMood = Mood.values().getOrNull(view.moodSpinner.selectedItemPosition) ?: Mood.NONE
+            if (currentNotes != originalNotes || currentMood != originalMood) {
+                onToggle(originalValue, currentNotes, currentMood)
             }
         }
         onDismiss()
@@ -135,8 +140,9 @@ class NumberDialog : AppCompatDialogFragment() {
             // NOP
         }
         val notes = view.notes.text.toString().trim()
+        val selectedMood = Mood.values().getOrNull(view.moodSpinner.selectedItemPosition) ?: Mood.NONE
         val location = view.saveBtn.getCenter()
-        onToggle(value, notes)
+        onToggle(value, notes, selectedMood)
         requireDialog().dismiss()
     }
 }

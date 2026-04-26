@@ -10,19 +10,20 @@ data class EntryData(
     var habitId: Long? = null,
     var timestamp: Long = 0,
     var value: Int = 0,
-    var notes: String = ""
+    var notes: String = "",
+    var mood: Int = 0
 )
 
 class EntryRepository(private val db: Database) {
     private val findAllByHabitStmt by lazy {
         db.prepareStatement(
-            "SELECT id, habit, timestamp, value, notes FROM Repetitions WHERE habit = ? ORDER BY timestamp DESC"
+            "SELECT id, habit, timestamp, value, notes, mood FROM Repetitions WHERE habit = ? ORDER BY timestamp DESC"
         )
     }
 
     private val insertStmt by lazy {
         db.prepareStatement(
-            "INSERT INTO Repetitions(habit, timestamp, value, notes) VALUES (?, ?, ?, ?)"
+            "INSERT INTO Repetitions(habit, timestamp, value, notes, mood) VALUES (?, ?, ?, ?, ?)"
         )
     }
 
@@ -45,7 +46,8 @@ class EntryRepository(private val db: Database) {
                     habitId = findAllByHabitStmt.getLong(1),
                     timestamp = findAllByHabitStmt.getLong(2),
                     value = findAllByHabitStmt.getInt(3),
-                    notes = findAllByHabitStmt.getTextOrNull(4) ?: ""
+                    notes = findAllByHabitStmt.getTextOrNull(4) ?: "",
+                    mood = findAllByHabitStmt.getInt(5)
                 )
             )
         }
@@ -58,6 +60,7 @@ class EntryRepository(private val db: Database) {
         insertStmt.bindLong(2, data.timestamp)
         insertStmt.bindInt(3, data.value)
         insertStmt.bindText(4, data.notes)
+        insertStmt.bindInt(5, data.mood)
         insertStmt.step()
         return db.queryLong("SELECT last_insert_rowid()")
     }

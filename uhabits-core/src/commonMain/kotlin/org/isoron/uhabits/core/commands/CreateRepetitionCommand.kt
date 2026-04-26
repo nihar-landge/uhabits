@@ -22,17 +22,19 @@ import org.isoron.platform.time.LocalDate
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
+import org.isoron.uhabits.core.models.Mood
 
 data class CreateRepetitionCommand(
     val habitList: HabitList,
     val habit: Habit,
     val date: LocalDate,
     val value: Int,
-    val notes: String
+    val notes: String,
+    val mood: Mood = Mood.NONE
 ) : Command {
     override fun run() {
         val entries = habit.originalEntries
-        entries.add(Entry(date, value, notes))
+        entries.add(Entry(date, value, notes, mood))
         habit.recompute()
         habitList.resort()
     }

@@ -95,15 +95,17 @@ class HistoryCardPresenter(
         screen.showCheckmarkPopup(
             entry.value,
             entry.notes,
+            entry.mood,
             habit.color
-        ) { newValue, newNotes ->
+        ) { newValue, newNotes, newMood ->
             commandRunner.run(
                 CreateRepetitionCommand(
                     habitList,
                     habit,
                     date,
                     newValue,
-                    newNotes
+                    newNotes,
+                    newMood
                 )
             )
         }
@@ -122,7 +124,8 @@ class HistoryCardPresenter(
                 habit,
                 date,
                 nextValue,
-                entry.notes
+                entry.notes,
+                entry.mood
             )
         )
     }
@@ -132,8 +135,9 @@ class HistoryCardPresenter(
         val oldValue = entry.value
         screen.showNumberPopup(
             value = oldValue / 1000.0,
-            notes = entry.notes
-        ) { newValue: Double, newNotes: String ->
+            notes = entry.notes,
+            mood = entry.mood
+        ) { newValue: Double, newNotes: String, newMood ->
             val thousands = (newValue * 1000).roundToInt()
             commandRunner.run(
                 CreateRepetitionCommand(
@@ -141,7 +145,8 @@ class HistoryCardPresenter(
                     habit,
                     date,
                     thousands,
-                    newNotes
+                    newNotes,
+                    newMood
                 )
             )
         }
@@ -205,11 +210,13 @@ class HistoryCardPresenter(
         fun showNumberPopup(
             value: Double,
             notes: String,
+            mood: org.isoron.uhabits.core.models.Mood,
             callback: NumberPickerCallback
         )
         fun showCheckmarkPopup(
             selectedValue: Int,
             notes: String,
+            mood: org.isoron.uhabits.core.models.Mood,
             color: PaletteColor,
             callback: CheckMarkDialogCallback
         )

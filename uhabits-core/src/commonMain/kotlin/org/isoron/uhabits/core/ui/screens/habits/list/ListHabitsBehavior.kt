@@ -57,7 +57,7 @@ open class ListHabitsBehavior(
         val entry = habit.computedEntries.get(date)
         if (habit.type == HabitType.NUMERICAL) {
             val oldValue = entry.value.toDouble() / 1000
-            screen.showNumberPopup(oldValue, entry.notes) { newValue: Double, newNotes: String ->
+            screen.showNumberPopup(oldValue, entry.notes, entry.mood) { newValue: Double, newNotes: String, newMood ->
                 val value = (newValue * 1000).roundToInt()
                 if (newValue != oldValue) {
                     if (
@@ -67,16 +67,17 @@ open class ListHabitsBehavior(
                         screen.showConfetti(habit.color, x, y)
                     }
                 }
-                commandRunner.run(CreateRepetitionCommand(habitList, habit, date, value, newNotes))
+                commandRunner.run(CreateRepetitionCommand(habitList, habit, date, value, newNotes, newMood))
             }
         } else {
             screen.showCheckmarkPopup(
                 entry.value,
                 entry.notes,
+                entry.mood,
                 habit.color
-            ) { newValue: Int, newNotes: String ->
+            ) { newValue: Int, newNotes: String, newMood ->
                 if (newValue != entry.value && newValue == YES_MANUAL) screen.showConfetti(habit.color, x, y)
-                commandRunner.run(CreateRepetitionCommand(habitList, habit, date, newValue, newNotes))
+                commandRunner.run(CreateRepetitionCommand(habitList, habit, date, newValue, newNotes, newMood))
             }
         }
     }
@@ -133,8 +134,9 @@ open class ListHabitsBehavior(
     }
 
     open fun onToggle(habit: Habit, date: LocalDate, value: Int, notes: String, x: Float, y: Float) {
+        val entry = habit.computedEntries.get(date)
         commandRunner.run(
-            CreateRepetitionCommand(habitList, habit, date, value, notes)
+            CreateRepetitionCommand(habitList, habit, date, value, notes, entry.mood)
         )
         if (value == YES_MANUAL) screen.showConfetti(habit.color, x, y)
     }
@@ -165,11 +167,13 @@ open class ListHabitsBehavior(
         fun showNumberPopup(
             value: Double,
             notes: String,
+            mood: org.isoron.uhabits.core.models.Mood,
             callback: NumberPickerCallback
         )
         fun showCheckmarkPopup(
             selectedValue: Int,
             notes: String,
+            mood: org.isoron.uhabits.core.models.Mood,
             color: PaletteColor,
             callback: CheckMarkDialogCallback
         )

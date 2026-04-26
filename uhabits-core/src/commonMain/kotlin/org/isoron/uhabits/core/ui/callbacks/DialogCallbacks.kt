@@ -18,10 +18,13 @@
  */
 package org.isoron.uhabits.core.ui.callbacks
 
+import org.isoron.uhabits.core.models.Mood
+
 fun interface NumberPickerCallback {
     fun onNumberPicked(
         newValue: Double,
-        notes: String
+        notes: String,
+        mood: Mood
     )
     fun onNumberPickerDismissed() {}
 }
@@ -29,7 +32,8 @@ fun interface NumberPickerCallback {
 fun interface CheckMarkDialogCallback {
     fun onNotesSaved(
         value: Int,
-        notes: String
+        notes: String,
+        mood: Mood
     )
     fun onNotesDismissed() {}
 }

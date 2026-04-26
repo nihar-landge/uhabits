@@ -82,7 +82,14 @@
         app:divider="@drawable/checkmark_dialog_divider"
         app:showDividers="middle">
 
-        <androidx.appcompat.widget.AppCompatEditText
+    <androidx.appcompat.widget.AppCompatSpinner
+        android:id="@+id/moodSpinner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:entries="@array/mood_array" />
+
+    <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/value"
             android:layout_width="0dp"
             android:layout_height="match_parent"

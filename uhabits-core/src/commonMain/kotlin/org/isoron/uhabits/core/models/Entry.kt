@@ -20,10 +20,20 @@ package org.isoron.uhabits.core.models
 
 import org.isoron.platform.time.LocalDate
 
+enum class Mood {
+    NONE,
+    AWESOME,
+    GOOD,
+    OKAY,
+    BAD,
+    AWFUL
+}
+
 data class Entry(
     val date: LocalDate,
     val value: Int,
-    val notes: String = ""
+    val notes: String = "",
+    val mood: Mood = Mood.NONE
 ) {
     val formattedValue: String
         get() = when (value) {
